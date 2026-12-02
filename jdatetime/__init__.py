@@ -1307,5 +1307,5 @@ class datetime(date):
         return self.tzname() or ''
 
 
-datetime.max = datetime(MAXYEAR, 12, 12, 23, 59, 59, 999999)
+datetime.max = datetime(MAXYEAR, 12, 30, 23, 59, 59, 999999)
 datetime.min = datetime(1, 1, 1)
