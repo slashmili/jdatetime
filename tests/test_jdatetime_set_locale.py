@@ -165,8 +165,12 @@ def test_resolution():
 
 
 def test_min_max():
-    assert jdatetime.datetime.max == jdatetime.datetime(9377, 12, 12, 23, 59, 59, 999999)
+    assert jdatetime.datetime.max == jdatetime.datetime(9377, 12, 30, 23, 59, 59, 999999)
     assert jdatetime.datetime.min == jdatetime.datetime(1, 1, 1, 0, 0)
+    # datetime.max must be the latest representable datetime: no valid datetime
+    # may exceed it, and its date part must match date.max (mirrors stdlib).
+    assert jdatetime.datetime.max.date() == jdatetime.date.max
+    assert not jdatetime.datetime(9377, 12, 30, 23, 59, 59, 999999) > jdatetime.datetime.max
 
 
 def test_dst_calculation_with_timezone():
