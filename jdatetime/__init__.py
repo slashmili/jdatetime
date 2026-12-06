@@ -578,6 +578,9 @@ class date:
         PEP-3101
         Make string formating work!
         """
+        if format == '':
+            return str(self)
+
         return self.strftime(format)
 
     # strftime helper functions

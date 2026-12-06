@@ -239,6 +239,22 @@ def test_aslocale_preserves_fold(fold):
     assert converted.locale == 'fa_IR'
 
 
+@pytest.mark.parametrize(
+    ('value', 'expected'),
+    [
+        (jdatetime.date(1405, 9, 13), '1405-09-13'),
+        (jdatetime.datetime(1405, 9, 13, 14, 15, 16), '1405-09-13 14:15:16'),
+    ],
+    ids=['date', 'datetime'],
+)
+def test_default_format(value, expected):
+    assert str(value) == expected
+    assert f'{value}' == str(value)
+    assert format(value, '') == str(value)
+    assert f'{value:%d/%m/%Y}' == '13/09/1405'
+    assert value.strftime('') == ''
+
+
 def test_strftime():
     s = jdatetime.date(1390, 2, 23)
     string_format = '%a %A %b %B %c %d %H %I %j %m %M %p %S %w %W %x %X %y %Y %f %z %Z'
