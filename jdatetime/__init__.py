@@ -66,6 +66,21 @@ if platform.system() == 'Windows':
 else:
     FA_LOCALE = 'fa_IR'
 
+# Names of the Persian (Iran) locale on POSIX systems and on Windows. Either
+# one is accepted on every platform, so that code written for one platform
+# keeps working on the other.
+_FA_LOCALE_NAMES = frozenset({'fa_ir', 'fa-ir', 'persian_iran'})
+
+
+def _is_fa_locale_name(name: str | None) -> bool:
+    """Whether ``name`` is a Persian (Iran) locale name such as ``fa_IR``,
+    ``fa_IR.UTF-8`` or Windows' ``Persian_Iran``, ignoring case and any
+    encoding or modifier suffix."""
+    if not name:
+        return False
+    language = name.split('.', 1)[0].split('@', 1)[0]
+    return language.casefold() in _FA_LOCALE_NAMES
+
 
 def _format_time(hour, minute, second, microsecond, timespec='auto') -> str:
     specs = {
@@ -294,13 +309,14 @@ class date:
             self.j_ampm = self.j_ampm_en
 
     def _is_fa_locale(self) -> bool:
-        if self.__locale and self.__locale == FA_LOCALE:
+        if _is_fa_locale_name(self.__locale):
             return True
-        if FA_LOCALE in _locale.getlocale():
+        current_locale = _locale.getlocale()
+        if _is_fa_locale_name(current_locale[0]):
             return True
-        if None not in _locale.getlocale():
+        if None not in current_locale:
             return False
-        return FA_LOCALE in _locale.getdefaultlocale()
+        return _is_fa_locale_name(_locale.getdefaultlocale()[0])
 
     def isleap(self) -> bool:
         """check if year is leap year

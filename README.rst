@@ -60,7 +60,8 @@ Locale
 ------
 In order to get the date string in farsi you need to set the locale to `jdatetime.FA_LOCALE`. The locale
 could be specified explicitly upon instantiation of `date`/`datetime` instances, or by
-setting a default locale.
+setting a default locale. Both the POSIX name `fa_IR` and the Windows name `Persian_Iran`
+(with or without an encoding suffix such as `fa_IR.UTF-8`) are recognized on every platform.
 
 Instance locales is *named argument only*:
 
