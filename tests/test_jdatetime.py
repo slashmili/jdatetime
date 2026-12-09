@@ -751,6 +751,35 @@ def test_with_fa_locale():
     assert day_of_week == 'دوشنبه'
 
 
+@pytest.mark.parametrize(
+    'name',
+    ['fa_IR', 'fa_IR.UTF-8', 'fa_IR.utf8', 'fa-IR', 'Persian_Iran', 'Persian_Iran.1256', jdatetime.FA_LOCALE],
+)
+def test_persian_locale_names_work_on_every_platform(name):
+    date = jdatetime.date(1395, 1, 2, locale=name)
+    assert date.strftime('%a %B') == 'دوشنبه فروردین'
+
+
+def test_set_locale_accepts_posix_persian_locale_name():
+    previous = jdatetime.set_locale('fa_IR')
+    try:
+        assert jdatetime.date(1395, 1, 2).strftime('%a') == 'دوشنبه'
+    finally:
+        jdatetime.set_locale(previous)
+
+
+@pytest.mark.parametrize('process_locale', [('fa_IR', 'UTF-8'), ('Persian_Iran', '1256')])
+def test_persian_process_locale_is_recognized(monkeypatch, process_locale):
+    monkeypatch.setattr(jdatetime._locale, 'getlocale', lambda *args: process_locale)
+    assert jdatetime.date(1395, 1, 2).strftime('%a') == 'دوشنبه'
+
+
+@pytest.mark.parametrize('name', ['en_US', 'nl_NL', 'fa'])
+def test_other_locale_names_keep_english_names(monkeypatch, name):
+    monkeypatch.setattr(jdatetime._locale, 'getlocale', lambda *args: ('en_US', 'UTF-8'))
+    assert jdatetime.date(1395, 1, 2, locale=name).strftime('%a') == 'Mon'
+
+
 def test_datetime_to_str():
     date = jdatetime.datetime(1394, 1, 1, 0, 0, 0)
     assert str(date) == '1394-01-01 00:00:00'
