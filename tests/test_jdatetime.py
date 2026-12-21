@@ -569,6 +569,23 @@ def test_strptime_A_p_j_directives():
     assert jdatetime.datetime.strptime(dt.strftime(fmt), fmt) == dt
 
 
+@pytest.mark.parametrize(
+    ('date_string', 'fmt', 'expected'),
+    [
+        ('1404-136', '%Y-%j', jdatetime.datetime(1404, 5, 12)),
+        ('1403-366 10', '%Y-%j %H', jdatetime.datetime(1403, 12, 30, 10)),
+    ],
+)
+def test_strptime_j_directive_without_month_and_day(date_string, fmt, expected):
+    assert jdatetime.datetime.strptime(date_string, fmt) == expected
+
+
+@pytest.mark.parametrize('date_string', ['1404-000', '1404-367'])
+def test_strptime_j_directive_out_of_range(date_string):
+    with pytest.raises(ValueError):
+        jdatetime.datetime.strptime(date_string, '%Y-%j')
+
+
 def test_timetz():
     teh = TehranTime()
     dt_gmt = datetime.datetime(2015, 6, 27, 1, 2, 3, tzinfo=teh)
