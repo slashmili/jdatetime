@@ -641,7 +641,7 @@ _DIRECTIVE_PATTERNS = {
     '%m': r'(?P<m>\d{1,2})',
     '%d': r'(?P<d>\d{1,2})',
     '%H': r'(?P<H>\d{1,2})',
-    '%j': r'[0-3]\d\d',
+    '%j': r'(?P<j>36[0-6]|3[0-5]\d|[12]\d\d|0[1-9]\d|00[1-9])',
     '%M': r'(?P<M>\d{1,2})',
     '%p': '(?:' + '|'.join([*date.j_ampm_fa.values(), *date.j_ampm_en.values()]) + ')',
     '%S': r'(?P<S>\d{1,2})',
@@ -934,13 +934,19 @@ class datetime(date):
             except ValueError:
                 raise ValueError(f"time data '{date_string}' does not match format '{format}'")
 
+        day = int(get('d', 1))
+        if get('j') is not None:
+            # Like the standard library, %j takes precedence over %m and %d
+            yday = date(year, 1, 1) + timedelta(days=int(get('j')) - 1)
+            year, month, day = yday.year, yday.month, yday.day
+
         timezone_string = get('z', None)
         timezone = cls._timezone_from_string(timezone_string)
 
         return cls(
             year,
             month,
-            int(get('d', 1)),
+            day,
             int(get('H', 0)),
             int(get('M', 0)),
             int(get('S', 0)),
