@@ -569,6 +569,27 @@ def test_strptime_A_p_j_directives():
     assert jdatetime.datetime.strptime(dt.strftime(fmt), fmt) == dt
 
 
+@pytest.mark.parametrize('locale', ['en_US', 'fa_IR'])
+@pytest.mark.parametrize('month', range(1, 13))
+def test_strptime_parses_strftime_c_x_X(month, locale):
+    dt = jdatetime.datetime(1404, month, 12, 10, 30, 5)
+    localized = dt.aslocale(locale)
+    for fmt in ('%c', '%x %X'):
+        assert jdatetime.datetime.strptime(localized.strftime(fmt), fmt) == dt
+
+
+def test_strptime_escaped_percent():
+    dt = jdatetime.datetime(1404, 5, 12)
+    fmt = '%%c 100%% %Y-%m-%d'
+    assert dt.strftime(fmt) == '%c 100% 1404-05-12'
+    assert jdatetime.datetime.strptime(dt.strftime(fmt), fmt) == dt
+
+
+def test_strptime_c_rejects_other_text():
+    with pytest.raises(ValueError, match='does not match format'):
+        jdatetime.datetime.strptime('1404-05-12', '%c')
+
+
 def test_timetz():
     teh = TehranTime()
     dt_gmt = datetime.datetime(2015, 6, 27, 1, 2, 3, tzinfo=teh)

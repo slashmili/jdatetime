@@ -649,6 +649,11 @@ _DIRECTIVE_PATTERNS = {
     '%B': r'(?P<B>[a-zA-Z\u0600-\u06EF\uFB8A\u067E\u0686\u06AF]{2,12})',
     '%b': r'(?P<b>[a-zA-Z\u0600-\u06EF\uFB8A\u067E\u0686\u06AF]{2,4})',
     '%z': r'(?P<z>[+-]\d\d:?[0-5\u06F0-\u06F5]\d(:?[0-5\u06F0-\u06F5]\d(\.\d{1,6})?)?)',
+    '%%': '%',
+    # The same compositions as in strftime, expanded below.
+    '%c': '%a %b %d %H:%M:%S %Y',
+    '%x': '%m/%d/%y',
+    '%X': '%H:%M:%S',
 }
 
 # Replace directives with patterns according to _DIRECTIVE_PATTERNS
@@ -656,6 +661,9 @@ _directives_to_pattern = _partial(
     re.compile('|'.join(_DIRECTIVE_PATTERNS)).sub,
     lambda match: _DIRECTIVE_PATTERNS[match.group()],
 )
+
+for _directive in ('%c', '%x', '%X'):
+    _DIRECTIVE_PATTERNS[_directive] = _directives_to_pattern(_DIRECTIVE_PATTERNS[_directive])
 
 
 class datetime(date):
