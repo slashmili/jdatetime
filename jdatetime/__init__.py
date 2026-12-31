@@ -810,7 +810,7 @@ class datetime(date):
     @staticmethod
     def utcfromtimestamp(timestamp: float) -> datetime:
         """timestamp -> UTC datetime from a POSIX timestamp (like time.time())."""
-        now_datetime = py_datetime.datetime.fromtimestamp(timestamp)
+        now_datetime = py_datetime.datetime.fromtimestamp(timestamp, py_datetime.timezone.utc)
         now = date.fromgregorian(date=now_datetime.date())
         return datetime(
             now.year,
