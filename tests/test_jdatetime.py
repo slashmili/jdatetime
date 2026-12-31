@@ -380,6 +380,23 @@ def test_datetimefromtimestamp():
     assert jdatetime.date.fromgregorian(date=gnow) == jnow
 
 
+def test_utcfromtimestamp_ignores_local_timezone(monkeypatch):
+    class LocalDatetime(datetime.datetime):
+        @classmethod
+        def fromtimestamp(cls, timestamp, tz=None):
+            if tz is None:
+                local = datetime.timezone(datetime.timedelta(hours=8))
+                return super().fromtimestamp(timestamp, local).replace(tzinfo=None)
+            return super().fromtimestamp(timestamp, tz)
+
+    with monkeypatch.context() as clock_patch:
+        clock_patch.setattr(jdatetime.py_datetime, 'datetime', LocalDatetime)
+        converted = jdatetime.datetime.utcfromtimestamp(86399.5)
+
+    assert converted.tzinfo is None
+    assert converted.togregorian() == datetime.datetime(1970, 1, 1, 23, 59, 59, 500000)
+
+
 def test_combine():
     t = jdatetime.time(12, 13, 14)
     d = jdatetime.date(1390, 4, 5)
